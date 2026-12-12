@@ -5,7 +5,7 @@ open System
 
 module BookQueries =
 
-    /// Adds a new book after validating its details.
+    // Adding a new book feature 
     let addBook (id: int) (title: string) (author: string)
                 (genre: string) (books: Map<int, Book>)
                 : Result<Map<int, Book>, string> =
