@@ -36,3 +36,14 @@ module BookQueries =
                 }
 
             Ok (books.Add(id, newBook))
+
+    /// Searches for books whose titles contain the supplied text, ignoring case.
+    let searchByTitle (searchText: string) (books: Map<int, Book>) : Book list =
+        if String.IsNullOrWhiteSpace searchText then
+            []
+        else
+            books
+            |> Map.toList
+            |> List.map snd
+            |> List.filter (fun book ->
+                book.Title.Contains(searchText.Trim(), StringComparison.OrdinalIgnoreCase))
