@@ -1,15 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
 
-	<PropertyGroup>
-		<OutputType>WinExe</OutputType>
-		<TargetFramework>net8.0-windows</TargetFramework>
-		<UseWindowsForms>true</UseWindowsForms>
-		<EnableWindowsTargeting>true</EnableWindowsTargeting>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<Compile Include="Models/Book.fs" />
-		<Compile Include="Program.fs" />
-	</ItemGroup>
-
+  <ItemGroup>
+    <Compile Include="Models/Book.fs" />
+    <Compile Include="Services/BookQueries.fs" />
+    <Compile Include="Services/Borrowing.fs" />
+    <Compile Include="UI/MainForm.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
 </Project>

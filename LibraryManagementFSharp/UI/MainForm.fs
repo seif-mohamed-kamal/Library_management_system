@@ -393,3 +393,401 @@ type MainForm() as this =
         searchCard.Controls.Add(searchButton)
 
         leftPanel.Controls.Add(searchCard)
+
+
+        // =====================================================
+        // BORROW / RETURN CARD
+        // =====================================================
+
+        let actionCard = makeCard 190
+        actionCard.Width <- 320
+
+        let actionTitle =
+            makeLabel "Borrow / Return" 13.0f textColor true
+
+        actionTitle.Dock <- DockStyle.Top
+        actionTitle.Height <- 30
+
+        let actionDescription =
+            makeLabel "Enter the ID of the selected book." 9.0f muted false
+
+        actionDescription.Dock <- DockStyle.Top
+        actionDescription.Height <- 25
+
+        makeTextBox actionIdInput
+
+        actionIdInput.Dock <- DockStyle.Top
+        actionIdInput.Height <- 36
+        actionIdInput.Margin <- Padding(0, 5, 0, 12)
+
+        let actionButtons =
+            new FlowLayoutPanel(
+                Dock = DockStyle.Bottom,
+                Height = 45,
+                WrapContents = false,
+                BackColor = white
+            )
+
+        let borrowButton =
+            makeButton "Borrow" green
+
+        borrowButton.Width <- 130
+
+        let returnButton =
+            makeButton "Return" orange
+
+        returnButton.Width <- 130
+
+        actionButtons.Controls.Add(borrowButton)
+        actionButtons.Controls.Add(returnButton)
+
+        actionCard.Controls.Add(actionButtons)
+        actionCard.Controls.Add(actionIdInput)
+        actionCard.Controls.Add(actionDescription)
+        actionCard.Controls.Add(actionTitle)
+
+        leftPanel.Controls.Add(actionCard)
+
+        content.Controls.Add(leftPanel, 0, 0)
+
+        // =====================================================
+        // RIGHT PANEL - DASHBOARD AND BOOK TABLE
+        // =====================================================
+
+        let rightPanel =
+            new TableLayoutPanel(
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = background,
+                Padding = Padding(0)
+            )
+
+        rightPanel.RowStyles.Add(
+            new RowStyle(SizeType.Absolute, 115.0f)
+        ) |> ignore
+
+        rightPanel.RowStyles.Add(
+            new RowStyle(SizeType.Absolute, 90.0f)
+        ) |> ignore
+
+        rightPanel.RowStyles.Add(
+            new RowStyle(SizeType.Percent, 100.0f)
+        ) |> ignore
+
+        content.Controls.Add(rightPanel, 1, 0)
+
+        // =====================================================
+        // STATISTICS CARDS
+        // =====================================================
+
+        let statsPanel =
+            new TableLayoutPanel(
+                Dock = DockStyle.Fill,
+                ColumnCount = 3,
+                RowCount = 1,
+                BackColor = background
+            )
+
+        for i in 1 .. 3 do
+            statsPanel.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 33.33f)
+            ) |> ignore
+
+        let createStatCard title color (valueLabel: Label) =
+            let card = makeCard 95
+            card.Dock <- DockStyle.Fill
+            card.Margin <- Padding(0, 0, 12, 8)
+
+            let titleLabel =
+                makeLabel title 9.5f muted false
+
+            titleLabel.Location <- Point(16, 14)
+
+            valueLabel.Font <-
+                new Font("Segoe UI", 22.0f, FontStyle.Bold)
+
+            valueLabel.ForeColor <- color
+            valueLabel.Location <- Point(16, 38)
+            valueLabel.AutoSize <- true
+
+            card.Controls.Add(titleLabel)
+            card.Controls.Add(valueLabel)
+
+            card
+
+        statsPanel.Controls.Add(
+            createStatCard "TOTAL BOOKS" navy totalValue,
+            0,
+            0
+        )
+
+        statsPanel.Controls.Add(
+            createStatCard "AVAILABLE" green availableValue,
+            1,
+            0
+        )
+
+        statsPanel.Controls.Add(
+            createStatCard "BORROWED" orange borrowedValue,
+            2,
+            0
+        )
+
+        rightPanel.Controls.Add(statsPanel, 0, 0)
+
+        // =====================================================
+        // TABLE TOOLBAR
+        // =====================================================
+
+        let toolbar =
+            new Panel(
+                Dock = DockStyle.Fill,
+                BackColor = background
+            )
+
+        let tableTitle =
+            makeLabel "Library Collection" 14.0f navy true
+
+        tableTitle.Location <- Point(0, 10)
+
+        let allButton =
+            makeButton "All Books" navy
+
+        allButton.Location <- Point(0, 42)
+        allButton.Width <- 105
+        allButton.Height <- 34
+
+        let availableButton =
+            makeButton "Available" green
+
+        availableButton.Location <- Point(115, 42)
+        availableButton.Width <- 105
+        availableButton.Height <- 34
+
+        let borrowedButton =
+            makeButton "Borrowed" orange
+
+        borrowedButton.Location <- Point(230, 42)
+        borrowedButton.Width <- 105
+        borrowedButton.Height <- 34
+
+        let refreshButton =
+            makeButton "Refresh" blue
+
+        refreshButton.Location <- Point(345, 42)
+        refreshButton.Width <- 100
+        refreshButton.Height <- 34
+
+        toolbar.Controls.Add(tableTitle)
+        toolbar.Controls.Add(allButton)
+        toolbar.Controls.Add(availableButton)
+        toolbar.Controls.Add(borrowedButton)
+        toolbar.Controls.Add(refreshButton)
+
+        rightPanel.Controls.Add(toolbar, 0, 1)
+
+        // =====================================================
+        // BOOK TABLE CARD
+        // =====================================================
+
+        let tableCard =
+            new Panel(
+                Dock = DockStyle.Fill,
+                BackColor = white,
+                Padding = Padding(12),
+                Margin = Padding(0, 5, 0, 0)
+            )
+
+        grid.Dock <- DockStyle.Fill
+        grid.BackgroundColor <- white
+        grid.BorderStyle <- BorderStyle.None
+
+        grid.AllowUserToAddRows <- false
+        grid.AllowUserToDeleteRows <- false
+        grid.ReadOnly <- true
+
+        grid.MultiSelect <- false
+        grid.SelectionMode <-
+            DataGridViewSelectionMode.FullRowSelect
+
+        grid.RowHeadersVisible <- false
+        grid.AutoSizeColumnsMode <-
+            DataGridViewAutoSizeColumnsMode.Fill
+
+        grid.EnableHeadersVisualStyles <- false
+
+        grid.ColumnHeadersDefaultCellStyle.BackColor <- navy
+        grid.ColumnHeadersDefaultCellStyle.ForeColor <- white
+        grid.ColumnHeadersDefaultCellStyle.Font <-
+            new Font("Segoe UI", 9.5f, FontStyle.Bold)
+
+        grid.ColumnHeadersHeight <- 42
+        grid.RowTemplate.Height <- 38
+
+        grid.DefaultCellStyle.Font <-
+            new Font("Segoe UI", 9.5f)
+
+        grid.DefaultCellStyle.ForeColor <- textColor
+        grid.DefaultCellStyle.SelectionBackColor <-
+            Color.FromArgb(225, 235, 255)
+
+        grid.DefaultCellStyle.SelectionForeColor <- textColor
+
+        grid.AlternatingRowsDefaultCellStyle.BackColor <-
+            Color.FromArgb(248, 250, 253)
+
+        let columns =
+            [
+                "Book ID"
+                "Title"
+                "Author"
+                "Genre"
+                "Status"
+                "Borrow Date"
+            ]
+
+        for columnName in columns do
+            grid.Columns.Add(
+                columnName.Replace(" ", ""),
+                columnName
+            ) |> ignore
+
+        tableCard.Controls.Add(grid)
+
+        rightPanel.Controls.Add(tableCard, 0, 2)
+
+        // =====================================================
+        // BUTTON EVENTS
+        // =====================================================
+
+        // ADD BOOK
+        addButton.Click.Add(fun _ ->
+            match parseId idInput with
+            | None ->
+                showMessage
+                    "Enter a valid positive numeric Book ID."
+                    "Invalid ID"
+                    MessageBoxIcon.Warning
+
+            | Some id ->
+                match BookQueries.addBook
+                          id
+                          titleInput.Text
+                          authorInput.Text
+                          genreInput.Text
+                          books with
+
+                | Ok updatedBooks ->
+                    books <- updatedBooks
+
+                    idInput.Clear()
+                    titleInput.Clear()
+                    authorInput.Clear()
+                    genreInput.Clear()
+
+                    refreshGrid (BookQueries.getAllBooks books)
+
+                    showMessage
+                        "Book added successfully."
+                        "Success"
+                        MessageBoxIcon.Information
+
+                | Error message ->
+                    showMessage
+                        message
+                        "Cannot Add Book"
+                        MessageBoxIcon.Warning
+        )
+
+        // SEARCH
+        searchButton.Click.Add(fun _ ->
+            if String.IsNullOrWhiteSpace searchInput.Text then
+                showMessage
+                    "Enter a title to search for."
+                    "Search"
+                    MessageBoxIcon.Warning
+            else
+                let results =
+                    BookQueries.searchByTitle searchInput.Text books
+
+                refreshGrid results
+        )
+
+        // BORROW
+        borrowButton.Click.Add(fun _ ->
+            match parseId actionIdInput with
+            | None ->
+                showMessage
+                    "Enter a valid positive numeric Book ID."
+                    "Invalid ID"
+                    MessageBoxIcon.Warning
+
+            | Some id ->
+                match Borrowing.borrowBook id books with
+                | Ok updatedBooks ->
+                    books <- updatedBooks
+
+                    refreshGrid (BookQueries.getAllBooks books)
+
+                    showMessage
+                        "Book borrowed successfully."
+                        "Success"
+                        MessageBoxIcon.Information
+
+                | Error message ->
+                    showMessage
+                        message
+                        "Cannot Borrow Book"
+                        MessageBoxIcon.Warning
+        )
+
+        // RETURN
+        returnButton.Click.Add(fun _ ->
+            match parseId actionIdInput with
+            | None ->
+                showMessage
+                    "Enter a valid positive numeric Book ID."
+                    "Invalid ID"
+                    MessageBoxIcon.Warning
+
+            | Some id ->
+                match Borrowing.returnBook id books with
+                | Ok updatedBooks ->
+                    books <- updatedBooks
+
+                    refreshGrid (BookQueries.getAllBooks books)
+
+                    showMessage
+                        "Book returned successfully."
+                        "Success"
+                        MessageBoxIcon.Information
+
+                | Error message ->
+                    showMessage
+                        message
+                        "Cannot Return Book"
+                        MessageBoxIcon.Warning
+        )
+
+        // FILTER ALL
+        allButton.Click.Add(fun _ ->
+            refreshGrid (BookQueries.getAllBooks books)
+        )
+
+        refreshButton.Click.Add(fun _ ->
+            refreshGrid (BookQueries.getAllBooks books)
+        )
+
+        // FILTER AVAILABLE
+        availableButton.Click.Add(fun _ ->
+            refreshGrid (BookQueries.getAvailableBooks books)
+        )
+
+        // FILTER BORROWED
+        borrowedButton.Click.Add(fun _ ->
+            refreshGrid (BookQueries.getBorrowedBooks books)
+        )
+
+        // INITIAL DISPLAY
+        refreshGrid (BookQueries.getAllBooks books)

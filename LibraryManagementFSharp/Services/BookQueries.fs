@@ -47,7 +47,7 @@ module BookQueries =
         books |> Map.toList |> List.map snd
 
     /// Returns only books that are currently available.
-    let rtoks (books: Map<int, Book>) : Book list =
+    let getAvailableBooks (books: Map<int, Book>) : Book list =
         getAllBooks books
         |> List.filter (fun book -> book.Status = Available)
 
